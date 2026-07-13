@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FELE Essay Simulator — Bridgeway Literacy</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#faf8f4;color:#1a2642;min-height:100vh;}
+.header{background:#1a2642;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.header-left{display:flex;flex-direction:column;}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#c9963a;}
+.site-title{font-size:15px;color:#fff;font-weight:600;}
+.byline{font-size:11px;color:rgba(255,255,255,.4);font-style:italic;}
+#timer-wrap{display:none;flex-direction:column;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(201,150,58,.4);border-radius:8px;padding:5px 14px;}
+.timer-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;color:#c9963a;text-transform:uppercase;}
+#timer-disp{font-size:20px;font-weight:700;color:#fff;min-width:64px;text-align:center;font-variant-numeric:tabular-nums;}
+#tip-banner{display:none;background:linear-gradient(90deg,#1a2642,#253660);border-bottom:2px solid #c9963a;padding:8px 28px;align-items:flex-start;gap:10px;}
+.tip-text{font-size:12px;color:rgba(255,255,255,.9);line-height:1.6;}
+.tip-text strong{color:#c9963a;}
+.kw-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
+.kw-chip{background:rgba(201,150,58,.2);border:1px solid rgba(201,150,58,.4);color:#c9963a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;}
+.screen{display:none;max-width:960px;margin:0 auto;padding:28px 20px 60px;}
+.screen.active{display:block;}
+.card{background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(26,38,66,.1);padding:28px 32px;}
+.btn-navy{background:#1a2642;color:#fff;border:none;border-radius:8px;padding:12px 28px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-navy:hover{background:#253660;}
+.btn-gold{background:#c9963a;color:#1a2642;border:none;border-radius:8px;padding:11px 26px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-gold:hover{background:#b8852e;}
+.btn-ghost{background:none;border:none;color:#c9963a;font-size:13px;font-weight:700;cursor:pointer;padding:0;margin-bottom:14px;display:inline-block;}
+.btn-outline{background:#fff;color:#1a2642;border:2px solid #1a2642;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:700;cursor:pointer;}
+.subtest-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.subtest-card{background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(26,38,66,.1);padding:24px;border:2px solid transparent;cursor:pointer;transition:border-color .2s,transform .15s;text-align:left;}
+.subtest-card:hover{border-color:#c9963a;transform:translateY(-2px);}
+.sc-num{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#c9963a;margin-bottom:8px;}
+.sc-title{font-size:18px;font-weight:700;color:#1a2642;margin-bottom:8px;}
+.sc-desc{font-size:13px;color:#4a5568;line-height:1.6;margin-bottom:14px;}
+.sc-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.sc-tag{font-size:11px;font-weight:600;background:#faf8f4;border:1px solid #e2e8f0;color:#4a5568;padding:3px 10px;border-radius:20px;}
+.prompt-card{background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(26,38,66,.1);padding:18px 22px;border:2px solid transparent;cursor:pointer;margin-bottom:12px;transition:border-color .2s;}
+.prompt-card:hover{border-color:#c9963a;}
+.pc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.pc-num{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#c9963a;}
+.pc-type{font-size:11px;font-weight:600;background:#1a2642;color:#c9963a;padding:3px 10px;border-radius:20px;}
+.pc-preview{font-size:13px;font-weight:600;color:#1a2642;margin-bottom:4px;line-height:1.5;}
+.pc-hint{font-size:12px;color:#4a5568;}
+.rubric-row{display:grid;grid-template-columns:44px 1fr;gap:2px;margin-bottom:2px;}
+.rubric-sc{background:#1a2642;color:#c9963a;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:8px;}
+.rubric-desc{background:#faf8f4;font-size:12px;color:#1a2642;padding:8px 12px;line-height:1.5;}
+#writing-screen{max-width:100%;padding:0;}
+#writing-screen.active{display:block;}
+.writing-layout{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 110px);}
+.exhibits-panel{background:#fff;border-right:1px solid #e2e8f0;overflow-y:auto;padding:16px;}
+.ep-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#c9963a;margin-bottom:12px;}
+.task-box{background:#f5e6c8;border-left:3px solid #c9963a;border-radius:0 6px 6px 0;padding:10px 13px;margin-bottom:14px;}
+.task-box-title{font-size:10px;font-weight:700;color:#1a2642;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.task-box ol{padding-left:15px;}
+.task-box li{font-size:12px;color:#1a2642;margin-bottom:4px;line-height:1.5;}
+.ex-block{margin-bottom:18px;}
+.ex-label{font-size:10px;font-weight:700;color:#fff;background:#1a2642;padding:3px 9px;border-radius:4px;display:inline-block;margin-bottom:7px;}
+.ex-text{font-size:12px;color:#4a5568;line-height:1.65;}
+.ex-note{font-size:11px;color:#4a5568;margin-top:5px;font-style:italic;}
+.data-table{width:100%;border-collapse:collapse;font-size:11px;margin:7px 0;}
+.data-table th{background:#1a2642;color:#c9963a;padding:5px 7px;text-align:left;font-weight:700;}
+.data-table td{padding:5px 7px;border-bottom:1px solid #e2e8f0;color:#4a5568;}
+.data-table tr:nth-child(even) td{background:#f8f9fb;}
+.editor-panel{display:flex;flex-direction:column;background:#faf8f4;}
+.editor-topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:7px 13px;display:flex;align-items:center;justify-content:space-between;}
+.editor-label{font-size:11px;color:#4a5568;}
+.wc-wrap{display:flex;align-items:center;gap:10px;}
+#wc-disp{font-size:13px;font-weight:700;color:#b45309;}
+#wc-target{font-size:11px;color:#4a5568;}
+.editor-tabs{display:flex;background:#fff;border-bottom:1px solid #e2e8f0;}
+.etab{padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;color:#4a5568;border-bottom:2px solid transparent;}
+.etab.active{color:#1a2642;border-bottom-color:#c9963a;}
+.editor-body{flex:1;position:relative;overflow:hidden;}
+#essay-ta,#note-ta{position:absolute;inset:0;width:100%;height:100%;padding:20px;font-size:14px;font-family:'Segoe UI',Arial,sans-serif;line-height:1.85;color:#1a2642;border:none;outline:none;resize:none;}
+#essay-ta{background:#fff;}
+#note-ta{background:#ffffee;border-left:3px solid #c9963a;display:none;}
+#essay-ta::placeholder,#note-ta::placeholder{color:#b0b8c9;}
+.editor-footer{background:#fff;border-top:1px solid #e2e8f0;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;}
+.ef-brand{font-size:12px;color:#4a5568;}
+.overlay{position:fixed;inset:0;background:rgba(26,38,66,.92);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.overlay.active{display:flex;}
+.spinner{width:48px;height:48px;border:4px solid rgba(201,150,58,.3);border-top-color:#c9963a;border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.overlay-title{font-size:18px;font-weight:700;color:#fff;}
+.overlay-sub{font-size:13px;color:rgba(255,255,255,.6);text-align:center;max-width:300px;}
+.modal-box{background:#fff;border-radius:10px;padding:32px;max-width:420px;text-align:center;}
+.modal-box h2{font-size:22px;font-weight:700;margin-bottom:10px;}
+.modal-box p{font-size:13px;color:#4a5568;line-height:1.7;margin-bottom:20px;}
+.results-layout{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start;}
+.score-card{background:#1a2642;border-radius:10px;padding:22px;margin-bottom:14px;}
+.score-eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;color:#c9963a;text-transform:uppercase;margin-bottom:12px;}
+.score-big{display:flex;align-items:flex-end;gap:5px;margin-bottom:8px;}
+.score-num{font-size:52px;font-weight:700;color:#fff;line-height:1;}
+.score-denom{font-size:16px;color:rgba(255,255,255,.4);padding-bottom:6px;}
+.pass-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.pass-badge.pass{background:#d8f3dc;color:#2d6a4f;}
+.pass-badge.fail{background:#fde8ea;color:#9b2335;}
+.crit-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.crit-lbl{font-size:11px;color:rgba(255,255,255,.7);flex:1;}
+.crit-bar-bg{height:4px;background:rgba(255,255,255,.15);border-radius:2px;width:55px;}
+.crit-bar{height:4px;border-radius:2px;}
+.crit-sc{font-size:11px;font-weight:700;color:#c9963a;min-width:26px;text-align:right;}
+.chk-card{background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(26,38,66,.1);padding:16px;margin-bottom:14px;}
+.chk-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#1a2642;margin-bottom:10px;}
+.chk-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:11px;color:#4a5568;line-height:1.5;}
+.chk-item:last-child{border-bottom:none;}
+.chk-dot{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0;margin-top:2px;}
+.res-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.fb-panel{display:flex;flex-direction:column;gap:16px;}
+.fb-card{background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(26,38,66,.1);padding:22px 26px;}
+.fb-card-title{font-size:16px;font-weight:700;color:#1a2642;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #f5e6c8;}
+.crit-block{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid #e2e8f0;}
+.crit-block:last-child{border:none;margin:0;padding:0;}
+.crit-block-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.crit-name{font-size:13px;font-weight:700;color:#1a2642;}
+.crit-score{font-size:18px;font-weight:700;color:#c9963a;}
+.crit-text{font-size:13px;color:#4a5568;line-height:1.7;margin-bottom:8px;}
+.model-box{background:#dbeafe;border-left:3px solid #1e3a8a;border-radius:0 6px 6px 0;padding:10px 13px;font-size:12px;color:#1e3a8a;line-height:1.65;}
+.model-box strong{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.kw-section{background:#faf8f4;border-radius:8px;padding:14px;}
+.kw-sec-title{font-size:10px;font-weight:700;color:#1a2642;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;}
+.kw-found{display:inline-block;background:#d8f3dc;color:#2d6a4f;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin:2px;}
+.kw-miss{display:inline-block;background:#fde8ea;color:#9b2335;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin:2px;}
+.gram-item{background:#fef3c7;border-left:3px solid #b45309;border-radius:0 5px 5px 0;padding:8px 11px;font-size:12px;color:#1a2642;line-height:1.6;margin-bottom:7px;}
+.essay-review{background:#faf8f4;border:1px solid #e2e8f0;border-radius:8px;padding:16px;font-size:13px;color:#1a2642;line-height:1.85;white-space:pre-wrap;max-height:300px;overflow-y:auto;}
+@media(max-width:768px){.writing-layout{grid-template-columns:1fr;height:auto;}.exhibits-panel{max-height:280px;}.results-layout{grid-template-columns:1fr;}.subtest-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="eyebrow">Bridgeway Literacy</span>
+    <span class="site-title">FELE Written Performance Simulator</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div id="timer-wrap">
+      <span class="timer-lbl">Time Remaining</span>
+      <div id="timer-disp">1:15:00</div>
+    </div>
+    <span class="byline">By Sarah K. Crystal</span>
+  </div>
+</div>
+
+<div id="tip-banner">
+  <span style="font-size:14px;flex-shrink:0;">&#128161;</span>
+  <div class="tip-text">
+    <strong>Quick Tip:</strong> Stay organized. Reference specific data in every decision. Use these keywords:
+    <div class="kw-chips" id="tip-kw"></div>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div id="landing-screen" class="screen active" style="max-width:760px;margin:0 auto;padding:32px 20px 60px;">
+  <span class="eyebrow">FELE Exam Preparation</span>
+  <h1 style="font-size:28px;font-weight:700;margin-bottom:10px;line-height:1.2;">Written Performance<br>Assessment Practice</h1>
+  <p style="font-size:14px;color:#4a5568;line-height:1.75;margin-bottom:28px;max-width:540px;">Select a subtest below. Each session includes full scenario exhibits, a live countdown timer, a notebooklet for planning, and AI-powered grading with keyword and grammar feedback aligned to the official Pearson rubric.</p>
+  <div class="subtest-grid">
+    <div class="subtest-card" onclick="selectSubtest(3)">
+      <div class="sc-num">Subtest 3</div>
+      <div class="sc-title">Leadership Development</div>
+      <div class="sc-desc">Develop an action plan for cultivating emerging school leaders. Analyze data exhibits and address a problem of practice.</div>
+      <div class="sc-tags"><span class="sc-tag">Action Plan</span><span class="sc-tag">4 Prompts</span><span class="sc-tag">1 hr 15 min</span><span class="sc-tag">300-600 words</span></div>
+    </div>
+    <div class="subtest-card" onclick="selectSubtest(4)">
+      <div class="sc-num">Subtest 4</div>
+      <div class="sc-title">Leadership Communication</div>
+      <div class="sc-desc">Write a stakeholder communication addressing a barrier to student achievement or well-being.</div>
+      <div class="sc-tags"><span class="sc-tag">Stakeholder Letter</span><span class="sc-tag">4 Prompts</span><span class="sc-tag">1 hr</span><span class="sc-tag">200-400 words</span></div>
+    </div>
+  </div>
+  <p style="font-size:11px;color:#4a5568;text-align:center;">By Sarah K. Crystal &nbsp;|&nbsp; Bridgeway Literacy &nbsp;|&nbsp; FELE Exam Preparation Series</p>
+</div>
+
+<!-- PROMPTS -->
+<div id="prompts-screen" class="screen" style="max-width:820px;margin:0 auto;padding:28px 20px 60px;">
+  <button class="btn-ghost" onclick="showScreen('landing-screen')">&#8592; Back</button>
+  <h2 id="pr-title" style="font-size:22px;font-weight:700;margin-bottom:5px;"></h2>
+  <p id="pr-sub" style="font-size:13px;color:#4a5568;margin-bottom:20px;"></p>
+  <div id="pr-list"></div>
+</div>
+
+<!-- INSTRUCTIONS -->
+<div id="inst-screen" class="screen" style="max-width:760px;margin:0 auto;padding:28px 20px 60px;">
+  <button class="btn-ghost" onclick="showScreen('prompts-screen')">&#8592; Back to Prompts</button>
+  <div class="card">
+    <div id="inst-title" style="font-size:20px;font-weight:700;margin-bottom:18px;"></div>
+    <div style="margin-bottom:16px;">
+      <div class="eyebrow" style="margin-bottom:5px;">Overview</div>
+      <p id="inst-ov" style="font-size:13px;color:#4a5568;line-height:1.7;"></p>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div class="eyebrow" style="margin-bottom:5px;">Requirements</div>
+      <ul style="padding-left:18px;font-size:13px;color:#4a5568;line-height:1.8;">
+        <li>Write an original response directly addressing each task.</li>
+        <li>Pre-prepared or memorized passages will be invalidated.</li>
+        <li>Use the Notebooklet tab for planning only - it is not scored.</li>
+        <li>Write at a postsecondary level appropriate to an educational leader.</li>
+      </ul>
+    </div>
+    <div style="margin-bottom:18px;">
+      <div class="eyebrow" style="margin-bottom:7px;">Score Scale - 1 to 4 per criterion - 8 combined - 6+ = Pass</div>
+      <div class="rubric-row"><div class="rubric-sc">4</div><div class="rubric-desc">Thorough understanding. Fully addresses all parts. Clearly interprets and aligns data. Highly effective application. Strong evidence.</div></div>
+      <div class="rubric-row"><div class="rubric-sc">3</div><div class="rubric-desc">General understanding. Addresses most parts. Interprets and aligns data. Generally accurate application. Sufficient evidence.</div></div>
+      <div class="rubric-row"><div class="rubric-sc">2</div><div class="rubric-desc">Limited understanding. Addresses some parts. Partially interprets data. Partially accurate application. Limited evidence.</div></div>
+      <div class="rubric-row"><div class="rubric-sc">1</div><div class="rubric-desc">Little understanding. Addresses few parts. Inaccurate or absent data interpretation. Little to no evidence.</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #e2e8f0;">
+      <span style="font-size:13px;color:#4a5568;">Time: <strong id="inst-time" style="color:#1a2642;"></strong></span>
+      <button class="btn-navy" onclick="startWriting()">I am Ready - Start Timer</button>
+    </div>
+  </div>
+</div>
+
+<!-- WRITING -->
+<div id="writing-screen" class="screen">
+  <div class="writing-layout">
+    <div class="exhibits-panel">
+      <div class="ep-title">Exhibits and Tasks</div>
+      <div id="ex-content"></div>
+    </div>
+    <div class="editor-panel">
+      <div class="editor-topbar">
+        <span class="editor-label" id="ed-lbl"></span>
+        <div class="wc-wrap">
+          <span id="wc-disp">0 words</span>
+          <span id="wc-target"></span>
+        </div>
+      </div>
+      <div class="editor-tabs">
+        <div class="etab active" id="tab-e" onclick="switchTab('e')">Essay Response</div>
+        <div class="etab" id="tab-n" onclick="switchTab('n')">Notebooklet (Not Scored)</div>
+      </div>
+      <div class="editor-body">
+        <textarea id="essay-ta" oninput="updateWC()" placeholder="Begin writing your response here. Use all three exhibits and reference specific data points to support your analysis and plan."></textarea>
+        <textarea id="note-ta" placeholder="Use this space to outline and plan your response. This notebooklet is NOT scored."></textarea>
+      </div>
+      <div class="editor-footer">
+        <span class="ef-brand">Bridgeway Literacy &nbsp;|&nbsp; By Sarah K. Crystal</span>
+        <button class="btn-gold" onclick="submitEssay()">Submit for Grading</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results-screen" class="screen" style="max-width:1060px;margin:0 auto;padding:28px 20px 60px;">
+  <button class="btn-ghost" onclick="showScreen('prompts-screen')" style="margin-bottom:16px;">&#8592; Try Another Prompt</button>
+  <div class="results-layout">
+    <div>
+      <div class="score-card">
+        <div class="score-eyebrow">Your Score</div>
+        <div class="score-big">
+          <span class="score-num" id="res-num">--</span>
+          <span class="score-denom">/8</span>
+        </div>
+        <div id="res-badge" class="pass-badge">--</div>
+        <div id="crit-bars"></div>
+      </div>
+      <div class="chk-card">
+        <div class="chk-title">Task Completion</div>
+        <div id="chklist"></div>
+      </div>
+      <div class="res-actions">
+        <button class="btn-navy" onclick="revise()">Revise and Resubmit</button>
+        <button class="btn-outline" onclick="showScreen('prompts-screen')">New Prompt</button>
+      </div>
+    </div>
+    <div class="fb-panel" id="fb-panel"></div>
+  </div>
+</div>
+
+<!-- GRADING OVERLAY -->
+<div id="ov-grade" class="overlay">
+  <div class="spinner"></div>
+  <div class="overlay-title">Grading Your Response</div>
+  <div class="overlay-sub">Analyzing data alignment, keyword usage, grammar, and content application...</div>
+</div>
+
+<!-- TIMEUP OVERLAY -->
+<div id="ov-timeup" class="overlay">
+  <div class="modal-box">
+    <h2>Time is Up</h2>
+    <p>Your allotted time has expired. Your response will be submitted for grading now.</p>
+    <button class="btn-navy" onclick="closeTimeUp()">Submit and View Score</button>
+  </div>
+</div>
+
+<script>
+var WORKER_URL = 'https://fele-grader.bridgewayliteracy.workers.dev';
+
+var KW3 = ["professional learning community","PLC","data-driven","needs assessment","ongoing","progress monitoring","continuous improvement","root cause","teacher-leader","accountability","formative assessment","coaching cycle","MTSS","capacity building","common assessment","problem of practice","intervention","learning gains","emerging leaders"];
+var KW4 = ["reciprocal communication","stakeholder engagement","barrier to learning","restorative practices","school-family partnership","transparency","shared responsibility","needs assessment","progress monitoring","continuous improvement","data-driven","anti-bullying","school climate","equity","well-being","professional development","parent engagement","conflict resolution"];
+var CRIT = [{k:"completion",l:"Completion"},{k:"dataAlignment",l:"Data and Plan Alignment"},{k:"applicationOfContent",l:"Application of Content"},{k:"support",l:"Support"}];
+
+var PROMPTS = {
+  3:[
+    {num:1,type:"Pearson Sample",preview:"707-student middle school; uneven PLC quality; literacy goal with mixed results across grade-level teams.",
+     scenario:"You are planning for your first year as a new assistant principal of a 707-student middle school. Approximately 56% of students qualify for free or reduced-price meals, 4.5% are ELL, and 16.6% have identified learning disabilities. A multi-year school goal involves student literacy and academic vocabulary across content areas. Teachers using new literacy strategies show stronger student outcomes, but some teachers are unwilling to try. Teams functioning as PLCs review data and focus on learning; others spend meeting time on behavior and non-instructional topics.",
+     tasks:["Describe a problem of practice clearly demonstrated by the evidence provided.","Create an action plan that will address the problem of practice by developing emerging school leadership.","Explain how your analysis of the evidence influenced the action plan you created.","Identify specific actions you will take to guide teacher-leaders in their decision-making, support their efforts, and ensure appropriate systems of accountability are in place."],
+     exhibits:[
+       {lbl:"Exhibit 1: Scenario",txt:"New assistant principal, suburban middle school, 707 students grades 6-8, 46 faculty. Demographics: 56% economically disadvantaged, 4.5% ELL, 16.6% students with disabilities. School literacy goal is multi-year. PD on literacy strategies conducted last year. Principal reports uneven classroom implementation and uneven PLC meeting quality. Teachers reluctant to share strategies with peers."},
+       {lbl:"Exhibit 2: State Assessment Data",hdr:["Group","ELA This Yr","ELA 2 Yrs Ago","Math This Yr","Math 2 Yrs Ago"],rows:[["All Students","52.2%","51.9%","54.2%","61.2%"],["Economically Disadvantaged","42.9%","49.0%","44.5%","55.0%"],["English Language Learners","22.4%","23.1%","38.9%","47.2%"],["Students with Disabilities","22.9%","25.9%","27.3%","29.5%"]]},
+       {lbl:"Exhibit 3: Team Meeting Activities Oct-Apr",hdr:["Activity","6A","6B","7C","7D","8E","8F"],rows:[["Reviewing data/assessment results","2","9","1","10","3","9"],["Sharing instructional practices","4","9","4","7","4","8"],["Planning interdisciplinary lessons","4","10","6","10","4","11"],["Discussing student misbehavior","11","4","8","4","7","4"],["Planning non-instructional activities","10","4","10","6","9","5"]],note:"Principal notes: Some teams conduct deep data analyses; a few teams talk about concerns without developing plans."}
+     ]},
+    {num:2,type:"BBC Middle School",preview:"Six-year reading decline; math improving; lowest 25% subgroup persistently below target.",
+     scenario:"You are the assistant principal at BBC Middle School. After conducting a needs assessment using six years of student achievement data, you and your principal have identified significant areas requiring intervention. Reading achievement has declined steadily while math has shown modest improvement. The lowest 25% subgroup in both areas remains significantly below targets. You are asked to write an action plan to present to staff at the next faculty meeting.",
+     tasks:["Summarize the data findings and identify the problem of practice.","Create a data-aligned action plan including professional development for reading and mathematics.","Explain how the data supports each component of your plan.","Identify how teacher-leaders will be involved and what accountability systems will be in place."],
+     exhibits:[
+       {lbl:"Exhibit 1: Scenario",txt:"BBC Middle School. Six-year needs assessment reveals persistent achievement gaps. Reading scores have declined while math has shown modest gains. The lowest 25% subgroup in both areas remains significantly below targets. No formal progress monitoring system exists for this subgroup. PLCs meet weekly but agendas vary widely by team."},
+       {lbl:"Exhibit 2: Six-Year Achievement Data",hdr:["Year","Reading 3+","Reading Gains","Reading Low 25%","Math 3+","Math Gains","Math Low 25%"],rows:[["1","41%","55%","27%","48%","52%","29%"],["2","40%","53%","30%","51%","54%","31%"],["3","38%","51%","28%","53%","55%","33%"],["4","36%","50%","25%","55%","57%","32%"],["5","35%","48%","29%","57%","58%","34%"],["6","33%","46%","37%","59%","60%","30%"]]},
+       {lbl:"Exhibit 3: Professional Development History",hdr:["Year","PD Focus","Hours","Follow-Up Coaching"],rows:[["1-2","Reading strategies overview","6","None"],["3-4","Differentiated instruction","8","Limited"],["5-6","Content-area literacy","10","Inconsistent"]],note:"No common assessment protocol in place. No formal progress monitoring for the lowest 25% subgroup."}
+     ]},
+    {num:3,type:"LMN Middle School",preview:"Five-year data: low reading, declining science, 25% ELL, low implementation of evidence-based practices.",
+     scenario:"You are the assistant principal at LMN Middle School. Your principal and you review the school data and realize LMN has major areas of deficit. She asks you to devise a plan based on the data to present at the next faculty meeting.",
+     tasks:["Summarize the data and identify both strengths and weaknesses.","Devise a comprehensive action plan including targeted interventions and professional development.","Show specifically where the data supports each component of your plan.","Identify the role of teacher-leaders and describe accountability systems for monitoring progress."],
+     exhibits:[
+       {lbl:"Exhibit 1: School Profile",txt:"LMN Middle School. Economically Disadvantaged: 22% | ELL: 25% | ESE: 16%. Five years of state assessment data reveal persistent and growing achievement gaps. Reading achievement and science scores have declined. Math Level 3+ declined after an early increase. The lowest 25% subgroup learning gains remain critically low across all years."},
+       {lbl:"Exhibit 2: Five-Year Achievement Data",hdr:["Year","Reading 3+","Reading Gains","Reading Low 25%","Math 3+","Math Gains","Math Low 25%","Science"],rows:[["1","21%","42%","17%","60%","32%","19%","34%"],["2","23%","42%","22%","66%","30%","19%","37%"],["3","25%","40%","25%","67%","31%","20%","39%"],["4","27%","38%","19%","65%","31%","22%","31%"],["5","33%","37%","20%","62%","31%","25%","29%"]]},
+       {lbl:"Exhibit 3: Instructional Practice Survey",hdr:["Practice","% Teachers Consistent"],rows:[["Content-area literacy strategies","34%"],["Data-driven small group instruction","28%"],["WIDA-aligned ELL scaffolding","21%"],["Common formative assessments","19%"],["Progress monitoring for lowest 25%","15%"]]}
+     ]},
+    {num:4,type:"Riverside High School",preview:"New ELA curriculum poorly implemented; 38% teacher turnover; ELA declined across all grade levels.",
+     scenario:"You are the new assistant principal at Riverside High School, a Title I school serving 1,240 students in grades 9-12. After your first month, your principal shares concerning data trends and asks you to develop an action plan that leverages teacher-leaders to address the problem of practice.",
+     tasks:["Describe the problem of practice clearly demonstrated by the evidence.","Create an action plan that develops emerging teacher-leaders to address the problem.","Explain how your data analysis shaped the action plan.","Identify specific accountability measures and support structures you will put in place."],
+     exhibits:[
+       {lbl:"Exhibit 1: School Context",txt:"Riverside High School. 1,240 students, Grades 9-12. 71% Economically Disadvantaged, 18% ELL, 14% ESE. 38% teacher turnover over two years. New district ELA curriculum implemented last year with only a two-day PD session and no follow-up coaching. Three veteran ELA teachers implement effectively; newer teachers feel unsupported. No common ELA planning time exists."},
+       {lbl:"Exhibit 2: ELA Performance by Grade",hdr:["Grade","ELA 3+ This Yr","ELA 3+ Prev Yr","Learning Gains","Low 25% Gains"],rows:[["9","38%","44%","41%","22%"],["10","42%","49%","44%","25%"],["11","35%","46%","38%","19%"],["12","40%","47%","43%","21%"]]},
+       {lbl:"Exhibit 3: Walkthrough Data 30 Observations",hdr:["Indicator","% of Classrooms"],rows:[["New curriculum materials in use","47%"],["Academic vocabulary explicitly taught","30%"],["Student discourse / collaborative tasks","23%"],["Differentiation evident for ELL/ESE","17%"],["Formative assessment used during lesson","27%"]],note:"Three veteran ELA teachers implement with strong results. Newer teachers feel unsupported."}
+     ]}
+  ],
+  4:[
+    {num:1,type:"Pearson Sample",preview:"Elementary school; attendance dropped from 95% to 85%; grades 3-5 students report bullying.",
+     scenario:"You are the new assistant principal of an elementary school with approximately 471 students. Grades 3-5 attendance has declined from 95% to 85% over two years. Parent conversations and survey data reveal many students feel unsafe due to bullying. The principal asks you to prepare a letter to parents and guardians.",
+     tasks:["Describe the barrier or conflict that impedes student achievement or well-being.","Describe how school leaders plan to engage parents and guardians in addressing it.","Recognize the contributions of parents and guardians to student success.","Use strategies that invite reciprocal communication and collaboration."],
+     exhibits:[
+       {lbl:"Exhibit 1: Scenario",txt:"Elementary school: 471 students, 45 faculty. 68% economically disadvantaged, 14% ELL, 16.6% ESE. State assessment scores among highest in district for 5 years. Attendance in grades 3-5 dropped from 95% to 85% in one year. Parent conversations reveal students feel unsafe due to bullying on the playground. Some students report stomachaches to avoid school."},
+       {lbl:"Exhibit 2: Faculty Survey 89% Response Rate",hdr:["Statement","% Agree/Strongly Agree"],rows:[["The school is a safe and welcoming place.","90%"],["Faculty understand each students needs.","80%"],["Students and staff treat one another with respect.","80%"],["Teachers believe all students can achieve high standards.","75%"],["Students cultural backgrounds are valued.","70%"]],note:"Faculty comments: Many students do not seem to enjoy school. I do not think we understand our students needs as well as we should."},
+       {lbl:"Exhibit 3: Student Survey Grades 3-5",hdr:["Statement","% Agree/Strongly Agree"],rows:[["My school is a safe place for me to learn.","61%"],["Teachers help me when the subject is difficult.","80%"],["I have friends at school.","78%"],["Students respect one another.","60%"],["Teachers help students settle disagreements.","77%"],["Students follow the rules.","55%"]],note:"Student comments: I dont like school because other students make fun of me. There are more bullies on the playground than at my other school."}
+     ]},
+    {num:2,type:"XYZ High School",preview:"Parent climate survey: only 45% feel child is safe; math scores declining; parent event attendance dropped.",
+     scenario:"You are the principal of XYZ High School. You have administered a parent climate survey and received the results. Draft a formal letter to parents addressing the data, communicating an action plan, and inviting their active partnership.",
+     tasks:["Summarize the survey data and identify the primary areas of concern.","Describe an action plan to address the concerns, including professional development.","Recognize parent contributions and invite their participation.","Use strategies that promote reciprocal communication and collaboration."],
+     exhibits:[
+       {lbl:"Exhibit 1: Scenario",txt:"XYZ High School. Parent climate survey administered at end of school year. Results reveal significant concerns around school safety, instructional quality in math, and parent engagement. Discipline incidents have increased and parent attendance at school events has declined sharply."},
+       {lbl:"Exhibit 2: Parent Climate Survey",hdr:["Survey Statement","% Agree/Strongly Agree"],rows:[["I feel my child is safe in school.","45%"],["I feel my childs teacher cares about him/her.","65%"],["As a parent I feel like I am a part of the school.","37%"],["I feel my child is receiving adequate reading instruction.","60%"],["I feel my child is receiving adequate math instruction.","56%"]]},
+       {lbl:"Exhibit 3: Achievement and Discipline Data",hdr:["Indicator","This Year","Previous Year"],rows:[["Math Level 3+ State Assessment","38%","45%"],["ELA Level 3+ State Assessment","51%","53%"],["Out-of-School Suspensions","142","98"],["Parent Attendance at School Events","18%","31%"],["Average Daily Attendance","88%","92%"]]}
+     ]},
+    {num:3,type:"Evergreen Middle Equity Gaps",preview:"ELL and ESE subgroups declining; only 31% of faculty confident differentiating for ELL students.",
+     scenario:"You are the assistant principal at Evergreen Middle School. Your principal has asked you to draft a communication to faculty addressing persistent equity gaps in student achievement. Acknowledge the data transparently, recognize teacher contributions, and invite faculty collaboration.",
+     tasks:["Describe the equity-related barrier clearly demonstrated by the data.","Describe how school leaders plan to engage faculty in addressing the barrier.","Recognize the contributions of faculty to student success.","Use strategies that invite reciprocal communication and collaborative problem-solving."],
+     exhibits:[
+       {lbl:"Exhibit 1: School Profile",txt:"Evergreen Middle School. 680 students, Grades 6-8. 58% Economically Disadvantaged, 22% ELL, 13% ESE. Overall school performance has remained stable but disaggregated data reveals persistent and widening achievement gaps for ELL and ESE subgroups."},
+       {lbl:"Exhibit 2: Subgroup Achievement Level 3+",hdr:["Subgroup","ELA This Yr","ELA Prev Yr","Math This Yr","Math Prev Yr"],rows:[["All Students","57%","56%","55%","54%"],["Economically Disadvantaged","48%","47%","46%","46%"],["ELL Students","24%","28%","27%","31%"],["ESE Students","21%","25%","23%","27%"]]},
+       {lbl:"Exhibit 3: Faculty Survey on Instructional Practice",hdr:["Statement","% Agree/Strongly Agree"],rows:[["I feel confident differentiating for ELL students.","31%"],["I feel confident modifying content for ESE students.","28%"],["I regularly use data to adjust my instruction.","49%"],["I feel supported in meeting needs of all learners.","44%"],["I believe all my students can meet high standards.","82%"]],note:"Comments: I want to help all students but was never trained for ELL or ESE strategies. I would welcome collaborative planning time with specialists."}
+     ]},
+    {num:4,type:"Lincoln Elementary Community Safety",preview:"40% increase in discipline incidents; community partners withdrawing; 74% of parents willing to join a safety committee.",
+     scenario:"You are the assistant principal of Lincoln Elementary School. Recent data reveals a significant increase in discipline incidents and a decline in safety perceptions. Several community partners have withdrawn. Your principal asks you to draft a letter to the broader school community inviting collaborative action.",
+     tasks:["Describe the safety-related barrier or conflict impeding student well-being.","Describe how school leaders plan to engage the community in addressing it.","Recognize the contributions of community stakeholders to student success.","Use strategies that invite reciprocal communication and community collaboration."],
+     exhibits:[
+       {lbl:"Exhibit 1: Scenario",txt:"Lincoln Elementary. 512 students, mixed urban-suburban community. Increasing concerns about campus safety during arrival and dismissal. Community partners who supported after-school programming have withdrawn. Discipline data shows a 40% increase in incidents."},
+       {lbl:"Exhibit 2: Discipline and Safety Data",hdr:["Indicator","This Year","Previous Year"],rows:[["Total Discipline Incidents","284","203"],["Students with 3+ referrals","47","28"],["Out-of-School Suspensions","63","39"],["Incidents During Arrival/Dismissal","38","12"],["Community Partner Programs Active","2","6"]]},
+       {lbl:"Exhibit 3: Community Climate Survey",hdr:["Statement","% Agree/Strongly Agree"],rows:[["I feel the school is a safe place for my child.","52%"],["The school communicates openly about safety.","38%"],["I feel welcome to participate in school decisions.","41%"],["The school responds effectively to behavior problems.","35%"],["I would participate in a school safety committee.","74%"]],note:"Comments: We want to help but we dont know how. I would volunteer if they asked us."}
+     ]}
+  ]
+};
+
+var ST = {sub:null,prompt:null,timerSec:0,timerInt:null,essayText:"",savedEssay:""};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  var writing = id==='writing-screen';
+  document.getElementById('tip-banner').style.display = writing?'flex':'none';
+  document.getElementById('timer-wrap').style.display = writing?'flex':'none';
+}
+
+function selectSubtest(n){
+  ST.sub=n;
+  document.getElementById('pr-title').textContent='Subtest '+n+' - '+(n===3?'Leadership Development':'Leadership Communication');
+  document.getElementById('pr-sub').textContent=n===3
+    ?'Select one scenario. You will have 1 hour and 15 minutes to read, plan, write, and edit your response (300-600 words).'
+    :'Select one scenario. You will have 1 hour to read, plan, write, and edit your response (200-400 words).';
+  var list=document.getElementById('pr-list');
+  list.innerHTML='';
+  PROMPTS[n].forEach(function(p,i){
+    var c=document.createElement('div');
+    c.className='prompt-card';
+    c.innerHTML='<div class="pc-header"><span class="pc-num">Prompt '+p.num+'</span><span class="pc-type">'+p.type+'</span></div><div class="pc-preview">'+p.preview+'</div><div class="pc-hint">Click to view full scenario and begin writing.</div>';
+    c.onclick=(function(idx){return function(){selectPrompt(idx);};})(i);
+    list.appendChild(c);
+  });
+  showScreen('prompts-screen');
+}
+
+function selectPrompt(idx){
+  ST.prompt=PROMPTS[ST.sub][idx];
+  var n=ST.sub;
+  document.getElementById('inst-title').textContent='Subtest '+n+' - Directions';
+  document.getElementById('inst-ov').textContent=n===3
+    ?'Develop an action plan for cultivating emerging school leaders based on the scenario and data exhibits. Your response should be approximately 300-600 words and address all four tasks.'
+    :'Write a stakeholder communication addressing a barrier to student achievement or well-being. Your response should be approximately 200-400 words and address all four tasks.';
+  document.getElementById('inst-time').textContent=n===3?'1 hour and 15 minutes':'1 hour';
+  showScreen('inst-screen');
+}
+
+function startWriting(){
+  var p=ST.prompt,n=ST.sub;
+  document.getElementById('essay-ta').value=ST.savedEssay||'';
+  document.getElementById('note-ta').value='';
+  ST.savedEssay='';
+  switchTab('e');
+  updateWC();
+  var kws=n===3?KW3:KW4;
+  document.getElementById('tip-kw').innerHTML=kws.slice(0,10).map(function(k){return '<span class="kw-chip">'+k+'</span>';}).join('');
+  document.getElementById('ed-lbl').textContent='Subtest '+n+' - Prompt '+p.num+': '+p.type;
+  document.getElementById('wc-target').textContent='Target: '+(n===3?'300-600':'200-400')+' words';
+  var ec=document.getElementById('ex-content');
+  ec.innerHTML='';
+  var tb=document.createElement('div');
+  tb.className='task-box';
+  tb.innerHTML='<div class="task-box-title">Your Four Tasks:</div><ol>'+p.tasks.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ol>';
+  ec.appendChild(tb);
+  p.exhibits.forEach(function(ex){
+    var d=document.createElement('div');
+    d.className='ex-block';
+    var h='<span class="ex-label">'+ex.lbl+'</span>';
+    if(ex.txt) h+='<p class="ex-text" style="margin-top:5px;">'+ex.txt+'</p>';
+    if(ex.hdr) h+='<table class="data-table"><thead><tr>'+ex.hdr.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+ex.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+    if(ex.note) h+='<p class="ex-note">'+ex.note+'</p>';
+    d.innerHTML=h;
+    ec.appendChild(d);
+  });
+  ST.timerSec=n===3?75*60:60*60;
+  clearInterval(ST.timerInt);
+  updateTimerDisp();
+  ST.timerInt=setInterval(function(){
+    ST.timerSec--;
+    updateTimerDisp();
+    if(ST.timerSec<=0){clearInterval(ST.timerInt);document.getElementById('ov-timeup').classList.add('active');}
+  },1000);
+  showScreen('writing-screen');
+  setTimeout(function(){document.getElementById('essay-ta').focus();},100);
+}
+
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisp(){
+  var s=ST.timerSec,h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+  var el=document.getElementById('timer-disp');
+  el.textContent=h>0?h+':'+pad(m)+':'+pad(sec):pad(m)+':'+pad(sec);
+  el.style.color=s<300?'#f87171':s<900?'#fbbf24':'#fff';
+}
+function closeTimeUp(){document.getElementById('ov-timeup').classList.remove('active');submitEssay();}
+function switchTab(t){
+  var isE=t==='e';
+  document.getElementById('essay-ta').style.display=isE?'block':'none';
+  document.getElementById('note-ta').style.display=isE?'none':'block';
+  document.getElementById('tab-e').className='etab'+(isE?' active':'');
+  document.getElementById('tab-n').className='etab'+(isE?'':' active');
+}
+function updateWC(){
+  var txt=document.getElementById('essay-ta').value.trim();
+  var wc=txt?txt.split(/\s+/).length:0;
+  var el=document.getElementById('wc-disp');
+  el.textContent=wc+' word'+(wc!==1?'s':'');
+  var lo=ST.sub===3?300:200,hi=ST.sub===3?600:400;
+  el.style.color=wc>=lo&&wc<=hi?'#2d6a4f':wc<lo?'#b45309':'#9b2335';
+}
+
+async function submitEssay(){
+  var essay=document.getElementById('essay-ta').value.trim();
+  if(!essay){alert('Please write your response before submitting.');return;}
+  clearInterval(ST.timerInt);
+  ST.essayText=essay;
+  document.getElementById('ov-grade').classList.add('active');
+  var p=ST.prompt,n=ST.sub;
+  var kws=n===3?KW3:KW4;
+  var wRange=n===3?'300-600':'200-400';
+  var exTxt=p.exhibits.map(function(e){
+    var t=e.lbl+': ';
+    if(e.txt) t+=e.txt;
+    if(e.hdr) t+=e.hdr.join(', ')+' | '+e.rows.map(function(r){return r.join(', ');}).join(' | ');
+    if(e.note) t+=' NOTE: '+e.note;
+    return t;
+  }).join('\n\n');
+  var sys='You are an expert FELE written performance assessment rater. Score using the official Pearson rubric: four criteria scored 1-4 each, combined total out of 8, passing is 6 or above. Be rigorous. Return ONLY a raw JSON object, no markdown, no extra text. Use exactly this structure: {"completion":{"score":0,"feedback":"","score4_model":""},"dataAlignment":{"score":0,"feedback":"","score4_model":""},"applicationOfContent":{"score":0,"feedback":"","score4_model":""},"support":{"score":0,"feedback":"","score4_model":""},"totalScore":0,"passStatus":"Pass","tasksCompletion":[{"task":"","status":"Full","note":""},{"task":"","status":"Full","note":""},{"task":"","status":"Full","note":""},{"task":"","status":"Full","note":""}],"keywordsFound":[],"keywordsMissing":[],"grammarIssues":[],"overallStrengths":"","priorityImprovements":""}';
+  var msg='SUBTEST '+n+'\nSCENARIO: '+p.scenario+'\n\nFOUR TASKS:\n'+p.tasks.map(function(t,i){return (i+1)+'. '+t;}).join('\n')+'\n\nEXHIBITS:\n'+exTxt+'\n\nESSAY ('+essay.split(/\s+/).length+' words, target '+wRange+'):\n'+essay+'\n\nCHECK FOR KEYWORDS: '+kws.join(', ')+'\n\nFor each criterion give specific feedback quoting the essay. For score4_model write 2-3 sentences showing what a score-4 response would include. For grammarIssues quote the problematic text and explain the error. For keywordsMissing recommend where to add each term. Respond with ONLY the JSON object.';
+  try{
+    var resp=await fetch(WORKER_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({system:sys,userMessage:msg})
+    });
+    if(!resp.ok){
+      var errText=await resp.text();
+      throw new Error('Worker returned '+resp.status+': '+errText);
+    }
+    var data=await resp.json();
+    if(!data||!Array.isArray(data.content)){
+      throw new Error('Unexpected response format: '+JSON.stringify(data).substring(0,200));
+    }
+    var raw=data.content.filter(function(b){return b&&b.type==='text';}).map(function(b){return b.text||'';}).join('').replace(/```json/g,'').replace(/```/g,'').trim();
+    if(!raw) throw new Error('Empty grader response.');
+    var result=JSON.parse(raw);
+    result.tasksCompletion=Array.isArray(result.tasksCompletion)?result.tasksCompletion:[];
+    result.keywordsFound=Array.isArray(result.keywordsFound)?result.keywordsFound:[];
+    result.keywordsMissing=Array.isArray(result.keywordsMissing)?result.keywordsMissing:[];
+    result.grammarIssues=Array.isArray(result.grammarIssues)?result.grammarIssues:[];
+    document.getElementById('ov-grade').classList.remove('active');
+    renderResults(result);
+  }catch(e){
+    document.getElementById('ov-grade').classList.remove('active');
+    alert('Grading error: '+e.message);
+  }
+}
+
+function renderResults(r){
+  document.getElementById('res-num').textContent=r.totalScore||0;
+  var pass=r.passStatus==='Pass';
+  var badge=document.getElementById('res-badge');
+  badge.textContent=pass?'PASS - Meets Standard':'NOT PASS - Below Standard';
+  badge.className='pass-badge '+(pass?'pass':'fail');
+  var cb=document.getElementById('crit-bars');
+  cb.innerHTML='';
+  CRIT.forEach(function(c){
+    var sc=(r[c.k]&&r[c.k].score)||0;
+    var pct=(sc/4)*100;
+    var bc=pct>=75?'#2d6a4f':pct>=50?'#c9963a':'#9b2335';
+    cb.innerHTML+='<div class="crit-row"><span class="crit-lbl">'+c.l+'</span><div class="crit-bar-bg"><div class="crit-bar" style="width:'+pct+'%;background:'+bc+';"></div></div><span class="crit-sc">'+sc+'/4</span></div>';
+  });
+  var cl=document.getElementById('chklist');
+  cl.innerHTML='';
+  r.tasksCompletion.forEach(function(t,i){
+    var bg=t.status==='Full'?'#2d6a4f':t.status==='Partial'?'#b45309':'#9b2335';
+    var sym=t.status==='Full'?'&#10003;':t.status==='Partial'?'~':'&#10007;';
+    cl.innerHTML+='<div class="chk-item"><div class="chk-dot" style="background:'+bg+';">'+sym+'</div><div><strong>'+(t.status||'')+'</strong> - '+(t.task||'').substring(0,50)+'...<br><span style="font-size:10px;">'+(t.note||'')+'</span></div></div>';
+  });
+  var fp=document.getElementById('fb-panel');
+  var h='';
+  h+='<div class="fb-card"><div class="fb-card-title">Score Summary</div>';
+  h+='<div style="background:#d8f3dc;border-radius:6px;padding:12px;font-size:13px;color:#2d6a4f;margin-bottom:10px;"><strong>Strengths:</strong> '+(r.overallStrengths||'')+'</div>';
+  h+='<div style="background:#fef3c7;border-radius:6px;padding:12px;font-size:13px;color:#b45309;"><strong>Priority Improvements:</strong> '+(r.priorityImprovements||'')+'</div></div>';
+  h+='<div class="fb-card"><div class="fb-card-title">Criterion-by-Criterion Feedback</div>';
+  CRIT.forEach(function(c,i){
+    var d=r[c.k]||{};
+    h+='<div class="crit-block"'+(i===CRIT.length-1?' style="border:none;margin:0;padding:0;"':'')+'>'+
+      '<div class="crit-block-header"><span class="crit-name">'+c.l+'</span><span class="crit-score">'+(d.score||0)+'/4</span></div>'+
+      '<p class="crit-text">'+(d.feedback||'')+'</p>'+
+      '<div class="model-box"><strong>What a score of 4 looks like</strong>'+(d.score4_model||'')+'</div></div>';
+  });
+  h+='</div>';
+  var kf=r.keywordsFound||[],km=r.keywordsMissing||[];
+  h+='<div class="fb-card"><div class="fb-card-title">Keyword and Vocabulary Analysis</div>'+
+    '<div class="kw-section">'+
+    '<div class="kw-sec-title">Keywords Found</div>'+
+    '<div style="margin-bottom:10px;">'+(kf.length?kf.map(function(k){return '<span class="kw-found">&#10003; '+k+'</span>';}).join(''):'<span style="font-size:12px;color:#4a5568;">None detected</span>')+'</div>'+
+    '<div class="kw-sec-title">Keywords to Add</div>'+
+    '<div style="margin-bottom:8px;">'+(km.length?km.map(function(k){return '<span class="kw-miss">+ '+k+'</span>';}).join(''):'<span style="font-size:12px;color:#2d6a4f;font-weight:700;">Great keyword coverage!</span>')+'</div>'+
+    '<p style="font-size:12px;color:#4a5568;line-height:1.6;">Terms like needs assessment, progress monitoring, continuous improvement, data-driven, and professional learning community signal leadership fluency to raters.</p>'+
+    '</div></div>';
+  var gi=r.grammarIssues||[];
+  h+='<div class="fb-card"><div class="fb-card-title">Grammar and Mechanics</div>'+
+    (gi.length?gi.map(function(g){return '<div class="gram-item">'+g+'</div>';}).join(''):'<div style="background:#d8f3dc;border-radius:6px;padding:12px;font-size:13px;color:#2d6a4f;font-weight:700;">No significant grammar or mechanics issues detected.</div>')+
+    '</div>';
+  h+='<div class="fb-card"><div class="fb-card-title">Your Submitted Essay</div>'+
+    '<div class="essay-review">'+ST.essayText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div></div>';
+  fp.innerHTML=h;
+  showScreen('results-screen');
+}
+
+function revise(){
+  ST.savedEssay=ST.essayText;
+  startWriting();
+}
+</script>
+</body>
+</html>
